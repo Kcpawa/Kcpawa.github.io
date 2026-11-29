@@ -2,6 +2,30 @@ import { useEffect, useState } from 'react'
 import { profile, stats, skills, experience, projects, education, strengths, languages } from './data.js'
 
 const NAV = ['About', 'Skills', 'Experience', 'Projects', 'Contact']
+const THEMES = ['editorial', 'midnight', 'terminal', 'ocean', 'sunset']
+
+function ThemeSwitcher() {
+  const params = new URLSearchParams(window.location.search)
+  const [theme, setTheme] = useState(params.get('theme') || 'editorial')
+  if (!params.has('theme')) return null
+  const pick = (t) => {
+    setTheme(t)
+    if (t === 'editorial') delete document.documentElement.dataset.theme
+    else document.documentElement.dataset.theme = t
+    const p = new URLSearchParams(window.location.search)
+    p.set('theme', t)
+    window.history.replaceState(null, '', `?${p}${window.location.hash}`)
+  }
+  return (
+    <div className="theme-switcher" role="group" aria-label="Preview themes">
+      {THEMES.map((t) => (
+        <button key={t} className={t === theme ? 'active' : ''} aria-pressed={t === theme} onClick={() => pick(t)}>
+          {t}
+        </button>
+      ))}
+    </div>
+  )
+}
 
 function useReveal() {
   useEffect(() => {
@@ -220,6 +244,7 @@ export default function App() {
     <>
       <div className="progress" style={{ transform: `scaleX(${progress})` }} />
       <Header />
+      <ThemeSwitcher />
       <main>
         <Hero />
         <Marquee />
