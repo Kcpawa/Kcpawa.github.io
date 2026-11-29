@@ -7,6 +7,6 @@ touch .nojekyll
 git init -q -b gh-pages
 git add -A
 git commit -q -m "Deploy portfolio"
-git push -f https://github.com/Kcpawa/Kcpawa.github.io.git gh-pages
+git -c credential.helper= -c credential.helper="!gh auth git-credential" push -f https://github.com/Kcpawa/Kcpawa.github.io.git gh-pages
 cd ..
 rm -rf dist/.git
