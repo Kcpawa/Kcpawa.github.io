@@ -77,7 +77,7 @@ export const projects = [
     description:
       'End-to-end CRM with role-based access, dynamic dashboards and a full student admission pipeline — applications, interviews, assessments, document reviews, registration and deferrals.',
     stack: ['Python', 'Django', 'FastAPI', 'PostgreSQL', 'AWS', 'REST APIs'],
-    accent: '#7c5cff',
+    accent: '#ff5b2e',
   },
   {
     title: 'IMPEX-EXTRACTIFY',
@@ -85,7 +85,7 @@ export const projects = [
     description:
       'Identifies OOC and LEO customs PDFs and extracts structured data from complex tables, storing results and generating custom Excel reports.',
     stack: ['Python', 'Django REST Framework', 'JavaScript', 'HTML', 'CSS'],
-    accent: '#22d3ee',
+    accent: '#2f5bff',
   },
   {
     title: 'PMS',
@@ -93,7 +93,7 @@ export const projects = [
     description:
       'Real-time motor monitoring: Arduino hardware streams data through a custom executable into FastAPI endpoints and a live efficiency dashboard.',
     stack: ['Python', 'FastAPI', 'Arduino', 'REST APIs', 'JavaScript'],
-    accent: '#f472b6',
+    accent: '#1f7a4d',
   },
   {
     title: 'CargoWise → Sentinel RPA',
@@ -101,7 +101,7 @@ export const projects = [
     description:
       'Automates shipment and vendor-invoice processing: XML/Excel extraction, invoice validation, batch processing and REST updates of milestones and charges.',
     stack: ['UiPath', 'Python', 'REST APIs', 'XML', 'Excel', 'JSON'],
-    accent: '#34d399',
+    accent: '#a63cff',
   },
 ]
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { profile, stats, skills, experience, projects, education, strengths, languages } from './data.js'
 
-const NAV = ['About', 'Skills', 'Experience', 'Projects', 'Education', 'Contact']
+const NAV = ['About', 'Skills', 'Experience', 'Projects', 'Contact']
 
 function useReveal() {
   useEffect(() => {
@@ -14,37 +14,50 @@ function useReveal() {
             io.unobserve(e.target)
           }
         }),
-      { threshold: 0.12 }
+      { threshold: 0.1, rootMargin: '0px 0px -40px 0px' }
     )
     els.forEach((el) => io.observe(el))
     return () => io.disconnect()
   }, [])
 }
 
-function Typing({ words }) {
-  const [i, setI] = useState(0)
-  const [text, setText] = useState('')
-  const [del, setDel] = useState(false)
+function useScrollProgress() {
+  const [p, setP] = useState(0)
   useEffect(() => {
-    const word = words[i % words.length]
-    const t = setTimeout(
-      () => {
-        if (!del && text === word) return setDel(true)
-        if (del && text === '') {
-          setDel(false)
-          return setI((n) => n + 1)
-        }
-        setText(del ? word.slice(0, text.length - 1) : word.slice(0, text.length + 1))
-      },
-      !del && text === word ? 1600 : del ? 40 : 85
-    )
-    return () => clearTimeout(t)
-  }, [text, del, i, words])
+    const on = () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight
+      setP(h > 0 ? window.scrollY / h : 0)
+    }
+    on()
+    window.addEventListener('scroll', on, { passive: true })
+    return () => window.removeEventListener('scroll', on)
+  }, [])
+  return p
+}
+
+function Arrow({ size = 18 }) {
   return (
-    <span className="typing">
-      {text}
-      <span className="caret" />
-    </span>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M7 17 17 7M8 7h9v9" />
+    </svg>
+  )
+}
+
+function Badge() {
+  return (
+    <a href="#contact" className="badge" aria-label="Available for work — contact me">
+      <svg viewBox="0 0 200 200" className="badge-text" aria-hidden="true">
+        <defs>
+          <path id="circle" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" />
+        </defs>
+        <text>
+          <textPath href="#circle" textLength="485" lengthAdjust="spacing">Available for work ✦ Open to new roles ✦ </textPath>
+        </text>
+      </svg>
+      <span className="badge-core">
+        <Arrow size={30} />
+      </span>
+    </a>
   )
 }
 
@@ -52,26 +65,32 @@ function Header() {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20)
-    window.addEventListener('scroll', onScroll)
-    return () => window.removeEventListener('scroll', onScroll)
+    const on = () => setScrolled(window.scrollY > 30)
+    on()
+    window.addEventListener('scroll', on, { passive: true })
+    return () => window.removeEventListener('scroll', on)
   }, [])
   return (
-    <header className={`header ${scrolled ? 'scrolled' : ''}`}>
+    <header className={`header ${scrolled ? 'scrolled' : ''} ${open ? 'menu-open' : ''}`}>
       <div className="container nav">
-        <a href="#top" className="logo">
-          <span className="logo-mark">PK</span> Pawan K C
+        <a href="#top" className="logo" onClick={() => setOpen(false)}>
+          pawan<span>.</span>
         </a>
-        <button className="menu-btn" aria-label="Toggle menu" onClick={() => setOpen(!open)}>
-          <span /><span /><span />
-        </button>
-        <nav className={open ? 'open' : ''}>
-          {NAV.map((n) => (
+        <nav className={open ? 'open' : ''} aria-label="Main">
+          {NAV.map((n, i) => (
             <a key={n} href={`#${n.toLowerCase()}`} onClick={() => setOpen(false)}>
+              <sup>0{i + 1}</sup>
               {n}
             </a>
           ))}
         </nav>
+        <a href={`mailto:${profile.email}`} className="btn btn-dark nav-cta">
+          Let's talk <Arrow size={16} />
+        </a>
+        <button className="menu-btn" aria-label="Toggle menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <span />
+          <span />
+        </button>
       </div>
     </header>
   )
@@ -80,24 +99,36 @@ function Header() {
 function Hero() {
   return (
     <section className="hero" id="top">
-      <div className="blob b1" />
-      <div className="blob b2" />
-      <div className="container hero-inner">
-        <p className="eyebrow">
-          <span className="dot" /> Available for opportunities · {profile.location}
-        </p>
-        <h1>
-          Hi, I'm <span className="grad">{profile.name}</span>
+      <div className="container">
+        <div className="hero-meta">
+          <span className="mono">( {profile.role} )</span>
+          <span className="mono">
+            <span className="live" /> {profile.location}
+          </span>
+        </div>
+        <h1 className="hero-title">
+          <span className="line">Pawan K C</span>
+          <span className="line sub">
+            builds <em>scalable</em> apps
+          </span>
+          <span className="line sub">
+            &amp; <em>robust</em> APIs<span className="accent-dot">.</span>
+          </span>
         </h1>
-        <h2 className="hero-role">
-          I build <Typing words={['scalable web apps.', 'robust REST APIs.', 'automation workflows.', 'real-time dashboards.']} />
-        </h2>
-        <p className="hero-sub">
-          {profile.role} — {profile.tagline}
-        </p>
-        <div className="cta">
-          <a className="btn primary" href="#projects">View my work</a>
-          <a className="btn ghost" href={`mailto:${profile.email}`}>Get in touch</a>
+        <div className="hero-bottom">
+          <p className="hero-lead">
+            Full stack developer with <strong>3+ years</strong> shipping Python, Django, FastAPI and React products — from
+            document automation to real-time hardware dashboards.
+          </p>
+          <div className="hero-actions">
+            <a className="btn btn-accent" href="#projects">
+              See my work <Arrow size={16} />
+            </a>
+            <a className="btn btn-line" href={profile.linkedin} target="_blank" rel="noreferrer">
+              LinkedIn
+            </a>
+          </div>
+          <Badge />
         </div>
         <div className="stats">
           {stats.map((s) => (
@@ -112,15 +143,71 @@ function Hero() {
   )
 }
 
-function Section({ id, kicker, title, children }) {
+function Marquee() {
+  const words = ['Python', 'React JS', 'Django', 'FastAPI', 'PostgreSQL', 'AWS', 'REST APIs', 'RPA', 'n8n', 'Arduino']
+  const row = [...words, ...words]
   return (
-    <section id={id} className="section">
-      <div className="container">
-        <div className="section-head reveal">
-          <span className="kicker">{kicker}</span>
-          <h2>{title}</h2>
+    <div className="marquee-wrap" aria-hidden="true">
+      <div className="marquee">
+        <div className="marquee-track">
+          {row.map((w, i) => (
+            <span key={i}>
+              {w} <i>✦</i>
+            </span>
+          ))}
         </div>
-        {children}
+      </div>
+    </div>
+  )
+}
+
+function SectionHead({ num, label, title }) {
+  return (
+    <div className="section-head reveal">
+      <span className="mono label">
+        ({num}) {label}
+      </span>
+      <h2>{title}</h2>
+    </div>
+  )
+}
+
+function Experience() {
+  const [open, setOpen] = useState(0)
+  return (
+    <section id="experience" className="section">
+      <div className="container">
+        <SectionHead num="03" label="Experience" title={<>Where I've been <em>building</em></>} />
+        <div className="job reveal">
+          <div className="job-head">
+            <div>
+              <h3>{experience.title}</h3>
+              <p>{experience.company}</p>
+            </div>
+            <span className="tag">{experience.period}</span>
+          </div>
+          <div className="acc">
+            {experience.work.map((w, i) => {
+              const isOpen = open === i
+              return (
+                <div key={w.name} className={`acc-item ${isOpen ? 'open' : ''}`}>
+                  <button className="acc-btn" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? -1 : i)}>
+                    <span className="mono acc-num">0{i + 1}</span>
+                    <span className="acc-name">{w.name}</span>
+                    <span className="acc-icon" aria-hidden="true" />
+                  </button>
+                  <div className="acc-body">
+                    <ul>
+                      {w.points.map((p) => (
+                        <li key={p}>{p}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
       </div>
     </section>
   )
@@ -128,100 +215,110 @@ function Section({ id, kicker, title, children }) {
 
 export default function App() {
   useReveal()
+  const progress = useScrollProgress()
   return (
     <>
+      <div className="progress" style={{ transform: `scaleX(${progress})` }} />
       <Header />
       <main>
         <Hero />
+        <Marquee />
 
-        <Section id="about" kicker="01 · About" title="Turning complex workflows into reliable software">
-          <div className="about reveal">
-            <div>
-              <p>{profile.summary}</p>
-              <p>{profile.summary2}</p>
-            </div>
-            <aside className="card about-card">
-              <h3>Strengths</h3>
-              <div className="chips">{strengths.map((s) => <span key={s} className="chip">{s}</span>)}</div>
-              <h3>Languages</h3>
-              <div className="chips">{languages.map((s) => <span key={s} className="chip">{s}</span>)}</div>
-            </aside>
-          </div>
-        </Section>
-
-        <Section id="skills" kicker="02 · Skills" title="Technical toolkit">
-          <div className="skills-grid">
-            {skills.map((s, idx) => (
-              <div key={s.group} className="card skill reveal" style={{ transitionDelay: `${idx * 50}ms` }}>
-                <h3>{s.group}</h3>
-                <div className="chips">{s.items.map((i) => <span key={i} className="chip">{i}</span>)}</div>
+        <section id="about" className="section">
+          <div className="container about">
+            <SectionHead num="01" label="About" title={<>Turning messy workflows into <em>reliable</em> software</>} />
+            <div className="about-body reveal">
+              <p className="about-big">{profile.summary}</p>
+              <p className="about-small">{profile.summary2}</p>
+              <div className="about-lists">
+                <div>
+                  <h4 className="mono">Strengths</h4>
+                  <div className="chips">{strengths.map((s) => <span key={s} className="chip">{s}</span>)}</div>
+                </div>
+                <div>
+                  <h4 className="mono">Languages</h4>
+                  <div className="chips">{languages.map((s) => <span key={s} className="chip">{s}</span>)}</div>
+                </div>
               </div>
-            ))}
-          </div>
-        </Section>
-
-        <Section id="experience" kicker="03 · Experience" title="Where I've worked">
-          <div className="card exp reveal">
-            <div className="exp-head">
-              <div>
-                <h3>{experience.title}</h3>
-                <p className="muted">{experience.company}</p>
-              </div>
-              <span className="pill">{experience.period}</span>
             </div>
-            <div className="timeline">
-              {experience.work.map((w) => (
-                <div key={w.name} className="tl-item">
-                  <span className="tl-dot" />
-                  <h4>{w.name}</h4>
-                  <ul>{w.points.map((p) => <li key={p}>{p}</li>)}</ul>
+          </div>
+        </section>
+
+        <section id="skills" className="section section-alt">
+          <div className="container">
+            <SectionHead num="02" label="Skills" title={<>The <em>toolkit</em></>} />
+            <div className="bento">
+              {skills.map((s, i) => (
+                <div key={s.group} className={`bento-card b${i} reveal`} style={{ transitionDelay: `${(i % 4) * 60}ms` }}>
+                  <span className="mono bento-num">0{i + 1}</span>
+                  <h3>{s.group}</h3>
+                  <div className="chips">{s.items.map((it) => <span key={it} className="chip">{it}</span>)}</div>
                 </div>
               ))}
             </div>
           </div>
-        </Section>
+        </section>
 
-        <Section id="projects" kicker="04 · Projects" title="Key projects">
-          <div className="projects">
-            {projects.map((p, idx) => (
-              <article key={p.title} className="card project reveal" style={{ '--accent': p.accent, transitionDelay: `${idx * 70}ms` }}>
-                <span className="proj-num">0{idx + 1}</span>
-                <h3>{p.title}</h3>
-                <p className="proj-sub">{p.subtitle}</p>
-                <p>{p.description}</p>
-                <div className="chips">{p.stack.map((t) => <span key={t} className="chip small">{t}</span>)}</div>
-              </article>
-            ))}
-          </div>
-        </Section>
+        <Experience />
 
-        <Section id="education" kicker="05 · Education" title="Academic background">
-          <div className="edu">
-            {education.map((e) => (
-              <div key={e.degree} className="card edu-item reveal">
-                <span className="pill">{e.year}</span>
-                <h3>{e.degree}</h3>
-                <p className="muted">{e.school}</p>
-              </div>
-            ))}
-          </div>
-        </Section>
-
-        <Section id="contact" kicker="06 · Contact" title="Let's build something together">
-          <div className="card contact reveal">
-            <p>
-              I'm open to full stack and backend roles, freelance work and collaborations. The fastest way to reach me is email or LinkedIn.
-            </p>
-            <div className="contact-links">
-              <a className="btn primary" href={`mailto:${profile.email}`}>✉ {profile.email}</a>
-              <a className="btn ghost" href={profile.linkedin} target="_blank" rel="noreferrer">in LinkedIn</a>
-              <a className="btn ghost" href={profile.github} target="_blank" rel="noreferrer">⌥ GitHub</a>
+        <section id="projects" className="section section-alt">
+          <div className="container">
+            <SectionHead num="04" label="Projects" title={<>Selected <em>work</em></>} />
+            <div className="projects">
+              {projects.map((p, i) => (
+                <article key={p.title} className="project reveal" style={{ '--accent': p.accent, transitionDelay: `${(i % 2) * 90}ms` }}>
+                  <div className="project-top">
+                    <span className="project-num">0{i + 1}</span>
+                    <span className="project-arrow"><Arrow size={22} /></span>
+                  </div>
+                  <h3>{p.title}</h3>
+                  <p className="project-sub">{p.subtitle}</p>
+                  <p className="project-desc">{p.description}</p>
+                  <div className="chips">{p.stack.map((t) => <span key={t} className="chip">{t}</span>)}</div>
+                </article>
+              ))}
             </div>
           </div>
-        </Section>
+        </section>
+
+        <section id="education" className="section">
+          <div className="container">
+            <SectionHead num="05" label="Education" title={<>Academic <em>roots</em></>} />
+            <div className="edu">
+              {education.map((e) => (
+                <div key={e.degree} className="edu-row reveal">
+                  <span className="mono">{e.year}</span>
+                  <h3>{e.degree}</h3>
+                  <span className="edu-school">{e.school}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="contact" className="contact">
+          <div className="container">
+            <span className="mono label">(06) Contact</span>
+            <h2 className="contact-title reveal">
+              Let's build <em>something</em> great together.
+            </h2>
+            <a className="contact-mail reveal" href={`mailto:${profile.email}`}>
+              {profile.email} <Arrow size={28} />
+            </a>
+            <div className="contact-links reveal">
+              <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn <Arrow size={14} /></a>
+              <a href={profile.github} target="_blank" rel="noreferrer">GitHub <Arrow size={14} /></a>
+              <a href={`mailto:${profile.email}`}>Email <Arrow size={14} /></a>
+            </div>
+          </div>
+        </section>
       </main>
       <footer className="footer">
-        <div className="container">© {new Date().getFullYear()} {profile.name} · Built with React</div>
+        <div className="container footer-inner">
+          <span>© {new Date().getFullYear()} {profile.name}</span>
+          <span className="mono">Designed &amp; built with React</span>
+          <a href="#top">Back to top ↑</a>
+        </div>
       </footer>
     </>
   )
